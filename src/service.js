@@ -1,26 +1,35 @@
 import axios from 'axios';
 
-const apiUrl = "https://localhost:7271"
+axios.defaults.baseURL = "http://localhost:5234";
+
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error('API Error:', error.message);
+    return Promise.reject(error);
+  }
+);
 
 export default {
   getTasks: async () => {
-    const result = await axios.get(`${apiUrl}/items`)    
+    const result = await axios.get(`/items`)
     return result.data;
   },
 
-  addTask: async(name)=>{
+  addTask: async (name) => {
     console.log('addTask', name)
-    //TODO
-    return {};
+    const result = await axios.post(`/items`, { name: name, isComplete: false });
+    return result.data;
   },
 
-  setCompleted: async(id, isComplete)=>{
-    console.log('setCompleted', {id, isComplete})
-    //TODO
-    return {};
+  setCompleted: async (id, isComplete) => {
+    console.log('setCompleted', { id, isComplete })
+    const result = await axios.put(`/items/${id}`, { isComplete: isComplete });
+    return result.data;
   },
 
-  deleteTask:async()=>{
-    console.log('deleteTask')
+  deleteTask: async (id) => {
+    console.log('deleteTask', id)
+    await axios.delete(`/items/${id}`);
   }
 };
